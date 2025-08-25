@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>OSINT Finder UI</title>
+    <style>
+      body { font-family: Arial; margin: 20px; 
+      /* background-image: url('https://wallpapers.com/images/hd/cyber-security-background-f2zmmtju79idmbhz.jpg'); */
+      background-position: fixed;
+      background-repeat: no-repeat;
+        background-size: 100%;
+        color: rgb(70, 2, 47);}
+h1 {
+    background-color: #000;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  font-weight: 700;
+  font-size: clamp(2.5rem, 5vw, 4rem);
+  text-align: center;
+  background: linear-gradient(90deg, #22c55e, #10b981, #059669, #047857);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+
+  /* Animate gradient horizontally */
+  background-size: 300% 300%;
+  animation: gradientAnimation 6s ease infinite;
+
+  /* Subtle text shadow glow */
+  text-shadow:
+    0 0 5px rgba(16, 185, 129, 0.7),
+    0 0 10px rgba(79, 203, 44, 0.6);
+
+  user-select: none;
+  margin: 40px auto;
+  padding: 10px;
+  max-width: 90vw;
+  word-wrap: break-word;
+}
+
+@keyframes gradientAnimation {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+
+      form {
+        justify-items: center;
+        justify-content: center;
+        text-align: center;
+         margin-bottom: 20px;
+      background: rgba(208, 227, 90, 0.508); padding: 20px; border-radius: 8px; }
+      label { font-weight: bold; margin-top: 10px; display: block; }
+      textarea, input[type=text], select { width: 400px; padding: 6px; margin:5px 0; }
+      button { padding: 8px 15px; margin-top: 10px; }
+      pre { background:#f0f0f0; padding: 12px; white-space: pre-wrap; max-height: 600px; overflow-y: auto; }
+      .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+<h1>🔎 Social Media Record Finder Tool</h1>
+<hr>
+
+<form id="osintForm">
+    <label for="choice">Choose an option:</label>
+    <select id="choice" name="choice" required>
+        <option value="">-- Select --</option>
+        <option value="1">1️⃣ Search by Full Name</option>
+        <option value="2">2️⃣ Search Social Media by Username</option>
+        <option value="3">3️⃣ Lookup Phone Number Details</option>
+        <option value="4">4️⃣ Perform GeoIP Lookup on an IP Address</option>
+    </select>
+
+    <div id="full_name_div" class="hidden">
+        <label>Full Name:</label>
+        <input type="text" name="full_name" />
+    </div>
+
+    <div id="username_div" class="hidden">
+        <label>Username:</label>
+        <input type="text" name="username" />
+    </div>
+
+    <div id="phone_div" class="hidden">
+        <label>Phone Number (without country code):</label>
+        <input type="text" name="phone" />
+        <label>Country Code (e.g., US, IN):</label>
+        <input type="text" name="country" />
+        <label>Social Media Checker API Key (RapidAPI):</label>
+        <input type="text" name="api_key" />
+    </div>
+
+    <div id="ip_div" class="hidden">
+        <label>IP Address:</label>
+        <input type="text" name="ip" />
+    </div>
+
+    <button type="submit">Run</button>
+</form>
+
+<h2>Results:</h2>
+<pre id="output"></pre>
+
+<script>
+const choiceSelect = document.getElementById('choice');
+const fullNameDiv = document.getElementById('full_name_div');
+const usernameDiv = document.getElementById('username_div');
+const phoneDiv = document.getElementById('phone_div');
+const ipDiv = document.getElementById('ip_div');
+const output = document.getElementById('output');
+
+choiceSelect.addEventListener('change', () => {
+    fullNameDiv.classList.add('hidden');
+    usernameDiv.classList.add('hidden');
+    phoneDiv.classList.add('hidden');
+    ipDiv.classList.add('hidden');
+
+    switch(choiceSelect.value) {
+        case '1':
+            fullNameDiv.classList.remove('hidden');
+            break;
+        case '2':
+            usernameDiv.classList.remove('hidden');
+            break;
+        case '3':
+            phoneDiv.classList.remove('hidden');
+            break;
+        case '4':
+            ipDiv.classList.remove('hidden');
+            break;
+    }
+    output.textContent = '';
+});
+
+document.getElementById('osintForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    output.textContent = "Running, please wait...";
+    const formData = new FormData(e.target);
+    const response = await fetch('/run', { method: 'POST', body: formData });
+    const data = await response.json();
+    output.textContent = data.result;
+});
+</script>
+
+</body>
+</html>
